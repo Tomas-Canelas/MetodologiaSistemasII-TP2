@@ -1,0 +1,62 @@
+@startuml ej1-strategy
+!include estilo.iuml
+title Ejercicio 1 - Gestión de transacciones bancarias (Patrón Strategy)
+
+class Transaccion <<Context>> {
+  - operacion : OperacionBancaria
+  - importe : double
+  - confirmada : boolean
+  + Transaccion(operacion : OperacionBancaria, importe : double)
+  + setOperacion(operacion : OperacionBancaria) : void
+  + setImporte(importe : double) : void
+  + confirmar() : boolean
+}
+
+interface OperacionBancaria <<Strategy>> {
+  + ejecutar(importe : double) : boolean
+  + getNombre() : String
+}
+
+class Deposito <<ConcreteStrategy>> {
+  - cuenta : Cuenta
+  + ejecutar(importe : double) : boolean
+  + getNombre() : String
+}
+
+class Extraccion <<ConcreteStrategy>> {
+  - cuenta : Cuenta
+  + ejecutar(importe : double) : boolean
+  + getNombre() : String
+}
+
+class Transferencia <<ConcreteStrategy>> {
+  - origen : Cuenta
+  - destino : Cuenta
+  + ejecutar(importe : double) : boolean
+  + getNombre() : String
+}
+
+class Cuenta {
+  - numero : String
+  - titular : String
+  - saldo : double
+  + tieneSaldoSuficiente(importe : double) : boolean
+  + acreditar(importe : double) : void
+  + debitar(importe : double) : void
+}
+
+Transaccion o-right-> "1" OperacionBancaria : operacion
+OperacionBancaria <|.. Deposito
+OperacionBancaria <|.. Extraccion
+OperacionBancaria <|.. Transferencia
+Deposito --> "1" Cuenta
+Extraccion --> "1" Cuenta
+Transferencia --> "2" Cuenta : origen / destino
+
+note top of Transaccion
+  confirmar() delega en
+  operacion.ejecutar(importe).
+  La operación puede cambiarse
+  con setOperacion() hasta confirmar.
+end note
+@enduml

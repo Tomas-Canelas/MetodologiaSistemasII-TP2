@@ -1,0 +1,67 @@
+@startuml ej4-observer
+!include estilo.iuml
+title Ejercicio 4 - Monitoreo ambiental (Patrón Observer)
+
+interface Sujeto <<Subject>> {
+  + agregarObservador(o : Observador) : void
+  + quitarObservador(o : Observador) : void
+  + notificarObservadores() : void
+}
+
+interface Observador <<Observer>> {
+  + actualizar(sensor : Sensor) : void
+}
+
+abstract class Sensor <<ConcreteSubject>> {
+  - ubicacion : String
+  - valor : double
+  - observadores : List<Observador>
+  + agregarObservador(o : Observador) : void
+  + quitarObservador(o : Observador) : void
+  + notificarObservadores() : void
+  + registrarValor(nuevoValor : double) : void
+  + getValor() : double
+  + {abstract} getVariable() : String
+  + {abstract} getUnidad() : String
+}
+
+class SensorTemperatura
+class SensorHumedad
+class SensorCO2
+class SensorLuminosidad
+
+class PanelPrincipal <<ConcreteObserver>> {
+  - ultimosValores : Map<String, String>
+  + actualizar(sensor : Sensor) : void
+}
+
+class PanelAlertas <<ConcreteObserver>> {
+  - umbrales : Map<String, Double>
+  + definirUmbral(variable : String, umbral : double) : void
+  + actualizar(sensor : Sensor) : void
+}
+
+class RegistroConsola <<ConcreteObserver>> {
+  + actualizar(sensor : Sensor) : void
+}
+
+Sujeto <|.. Sensor
+Sensor o-right-> "0..*" Observador : observadores
+Sensor <|-- SensorTemperatura
+Sensor <|-- SensorHumedad
+Sensor <|-- SensorCO2
+Sensor <|-- SensorLuminosidad
+Observador <|.. PanelPrincipal
+Observador <|.. PanelAlertas
+Observador <|.. RegistroConsola
+
+note top of Sensor
+  registrarValor(v) {
+    valor = v;
+    notificarObservadores();
+  }
+  notificarObservadores() {
+    for (o : observadores) o.actualizar(this);
+  }
+end note
+@enduml

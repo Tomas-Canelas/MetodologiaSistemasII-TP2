@@ -1,0 +1,87 @@
+@startuml ej5-gremios
+!include estilo.iuml
+title Ejercicio 5 - Gremios de héroes (Factory Method + Singleton + Facade)
+
+class Gremio <<Client>> {
+  - nombre : String
+  + reclutarGuerrero(nombre : String, apodo : String, poderAtaque : int, victorias : int, bono : int) : void
+  + reclutarMago(nombre : String, apodo : String, reservaMana : int) : void
+}
+
+class GestorHeroes <<Singleton>> <<Facade>> {
+  - {static} instancia : GestorHeroes
+  - registro : RegistroHeroes
+  - buscador : BuscadorHeroes
+  - reportes : GeneradorReportes
+  - GestorHeroes()
+  + {static} getInstancia() : GestorHeroes
+  + reclutar(gremio : String, fabrica : FabricaPersonaje, nombre : String, apodo : String) : Personaje
+  + reclutarGuerrero(gremio : String, nombre : String, apodo : String, poderAtaque : int, victorias : int, bono : int) : Personaje
+  + reclutarMago(gremio : String, nombre : String, apodo : String, reservaMana : int) : Personaje
+  + consultarMejorGuerrero() : Optional<Guerrero>
+  + generarReporteBatalla() : String
+}
+
+package "Subsistema" {
+  class RegistroHeroes {
+    - heroesPorGremio : Map<String, List<Personaje>>
+    + registrar(gremio : String, heroe : Personaje) : void
+    + todos() : List<Personaje>
+    + porGremio() : Map<String, List<Personaje>>
+  }
+  class BuscadorHeroes {
+    + mejorGuerrero(heroes : List<Personaje>) : Optional<Guerrero>
+  }
+  class GeneradorReportes {
+    + reporteBatalla(heroesPorGremio : Map<String, List<Personaje>>) : String
+  }
+
+  abstract class FabricaPersonaje <<Creator>> {
+    + crear(nombre : String, apodo : String) : Personaje
+    # {abstract} crearPersonaje(nombre : String, apodo : String, fecha : LocalDate) : Personaje
+  }
+  class FabricaGuerrero <<ConcreteCreator>> {
+    - poderAtaque : int
+    - victorias : int
+    - bonoPorVictoria : int
+    # crearPersonaje(nombre : String, apodo : String, fecha : LocalDate) : Personaje
+  }
+  class FabricaMago <<ConcreteCreator>> {
+    - reservaMana : int
+    # crearPersonaje(nombre : String, apodo : String, fecha : LocalDate) : Personaje
+  }
+
+  abstract class Personaje <<Product>> {
+    - nombre : String
+    - apodo : String
+    - fechaCreacion : LocalDate
+    + {abstract} getTipo() : String
+    + {abstract} describirAtributos() : String
+  }
+  class Guerrero <<ConcreteProduct>> {
+    - poderAtaque : int
+    - victorias : int
+    - bonoPorVictoria : int
+    + getPoderTotal() : int
+    + registrarVictoria() : void
+  }
+  class Mago <<ConcreteProduct>> {
+    - reservaMana : int
+  }
+}
+
+Gremio ..> GestorHeroes : getInstancia()
+GestorHeroes --> GestorHeroes : instancia
+GestorHeroes *-- "1" RegistroHeroes
+GestorHeroes *-- "1" BuscadorHeroes
+GestorHeroes *-- "1" GeneradorReportes
+GestorHeroes ..> FabricaPersonaje : usa
+RegistroHeroes o-- "0..*" Personaje
+FabricaPersonaje <|-- FabricaGuerrero
+FabricaPersonaje <|-- FabricaMago
+FabricaPersonaje ..> Personaje : crea
+FabricaGuerrero ..> Guerrero : <<create>>
+FabricaMago ..> Mago : <<create>>
+Personaje <|-- Guerrero
+Personaje <|-- Mago
+@enduml

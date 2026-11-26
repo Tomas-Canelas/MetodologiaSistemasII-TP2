@@ -1,0 +1,44 @@
+@startuml refactoring-antes
+!include estilo.iuml
+title Refactoring - ANTES
+
+class Videojuego {
+  - personajes : List<Personaje>
+  + personajeConMasDaño() : Personaje
+  + imprimirInfo(p : Personaje) : void
+}
+
+class Personaje {
+  - nombre : String
+  - daño : double
+  - tipoHabilidad : TipoHabilidad
+  + getNombre() : String
+  + getDaño() : double
+  + getTipoHabilidad() : TipoHabilidad
+}
+
+abstract class TipoHabilidad {
+  + {abstract} calcularDaño(daño : double) : double
+}
+
+class HabilidadMagica {
+  + calcularDaño(daño : double) : double
+}
+
+class HabilidadCuerpoACuerpo {
+  + calcularDaño(daño : double) : double
+}
+
+Videojuego o-- "0..*" Personaje
+Personaje --> "1" TipoHabilidad
+TipoHabilidad <|-- HabilidadMagica
+TipoHabilidad <|-- HabilidadCuerpoACuerpo
+Videojuego ..> HabilidadMagica : <<bad smell>>\ngetClass() == HabilidadMagica.class
+
+note bottom of Videojuego
+  imprimirInfo() pregunta por la clase concreta
+  y decide con if/else qué texto mostrar.
+  personajeConMasDaño() calcula el daño con
+  p.getTipoHabilidad().calcularDaño(p.getDaño()).
+end note
+@enduml

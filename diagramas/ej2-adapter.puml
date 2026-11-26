@@ -1,0 +1,63 @@
+@startuml ej2-adapter
+!include estilo.iuml
+title Ejercicio 2 - Pagos de reservas de hotel (Patrón Adapter)
+
+class Reserva <<Client>> {
+  - huesped : Huesped
+  - montoTotal : double
+  - pagada : boolean
+  + pagarCon(medio : MedioPago) : boolean
+}
+
+class Huesped {
+  - nombre : String
+  - apellido : String
+  - email : String
+  - numeroTarjeta : String
+}
+
+interface MedioPago <<Target>> {
+  + pagar(huesped : Huesped, monto : double) : boolean
+}
+
+class AdaptadorTarjetaCredito <<Adapter>> {
+  - tarjeta : TarjetaCredito
+  + pagar(huesped : Huesped, monto : double) : boolean
+}
+
+class AdaptadorBilleteraVirtual <<Adapter>> {
+  - billetera : BilleteraVirtual
+  + pagar(huesped : Huesped, monto : double) : boolean
+}
+
+class TarjetaCredito <<Adaptee>> {
+  + validarLimite(numeroTarjeta : String, monto : double) : boolean
+  + autorizarCargo(numeroTarjeta : String, monto : double) : boolean
+}
+
+class BilleteraVirtual <<Adaptee>> {
+  + realizarPago(email : String, monto : double) : boolean
+}
+
+Reserva --> "1" Huesped
+Reserva ..> MedioPago : usa
+MedioPago <|.. AdaptadorTarjetaCredito
+MedioPago <|.. AdaptadorBilleteraVirtual
+AdaptadorTarjetaCredito --> "1" TarjetaCredito : adaptee
+AdaptadorBilleteraVirtual --> "1" BilleteraVirtual : adaptee
+
+note bottom of AdaptadorTarjetaCredito
+  if (tarjeta.validarLimite(nro, monto))
+     return tarjeta.autorizarCargo(nro, monto);
+  return false;
+end note
+
+note bottom of AdaptadorBilleteraVirtual
+  return billetera.realizarPago(
+     huesped.getEmail(), monto);
+end note
+
+note "Clases existentes:\nno se modifican" as N1
+N1 .. TarjetaCredito
+N1 .. BilleteraVirtual
+@enduml

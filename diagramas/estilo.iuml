@@ -1,0 +1,15 @@
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #222222
+skinparam classArrowColor #222222
+skinparam stereotypeCBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFFDE7
+skinparam noteBorderColor #999999
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam titleFontSize 15
+hide circle
+hide empty members
+skinparam dpi 160

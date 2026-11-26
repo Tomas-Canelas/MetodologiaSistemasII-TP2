@@ -1,0 +1,52 @@
+@startuml refactoring-despues
+!include estilo.iuml
+title Refactoring - DESPUÉS (Replace Conditional with Polymorphism / Strategy + Move Method)
+
+class Videojuego {
+  - personajes : List<Personaje>
+  + agregarPersonaje(p : Personaje) : void
+  + personajeConMasDaño() : Personaje
+  + imprimirInfo(p : Personaje) : void
+}
+
+class Personaje <<Context>> {
+  - nombre : String
+  - daño : double
+  - tipoHabilidad : TipoHabilidad
+  + calcularDañoEfectivo() : double
+  + getNombre() : String
+  + getDaño() : double
+  + getTipoHabilidad() : TipoHabilidad
+}
+
+interface TipoHabilidad <<Strategy>> {
+  + calcularDaño(dañoBase : double) : double
+  + getNombre() : String
+  + getDescripcion() : String
+}
+
+class HabilidadMagica <<ConcreteStrategy>> {
+  + calcularDaño(dañoBase : double) : double
+  + getNombre() : String
+  + getDescripcion() : String
+}
+
+class HabilidadCuerpoACuerpo <<ConcreteStrategy>> {
+  + calcularDaño(dañoBase : double) : double
+  + getNombre() : String
+  + getDescripcion() : String
+}
+
+Videojuego o-- "0..*" Personaje
+Personaje o-- "1" TipoHabilidad
+TipoHabilidad <|.. HabilidadMagica
+TipoHabilidad <|.. HabilidadCuerpoACuerpo
+
+note bottom of Videojuego
+  Videojuego ya no conoce las clases concretas:
+  usa p.calcularDañoEfectivo() y
+  habilidad.getNombre() / getDescripcion().
+  Una habilidad nueva = una clase nueva,
+  sin tocar Videojuego.
+end note
+@enduml

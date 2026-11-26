@@ -1,0 +1,61 @@
+@startuml ej3-template-method
+!include estilo.iuml
+title Ejercicio 3 - Combates del videojuego (Patrón Template Method)
+
+abstract class Personaje <<AbstractClass>> {
+  # nombre : String
+  # vidaEnemigo : int
+  + pelear(vidaEnemigo : int) : void {final}
+  # {abstract} prepararEquipamiento() : void
+  # {abstract} prepararApoyo() : void
+  # {abstract} posicionarse() : void
+  # {abstract} atacar() : int
+  # evaluarResultado() : void
+  # antesDeAtacar() : boolean <<hook>>
+}
+
+class Guerrero <<ConcreteClass>> {
+  - fuerza : int
+  # prepararEquipamiento() : void
+  # prepararApoyo() : void
+  # posicionarse() : void
+  # atacar() : int
+}
+
+class Mago <<ConcreteClass>> {
+  - poderMagico : int
+  - mana : int
+  # prepararEquipamiento() : void
+  # prepararApoyo() : void
+  # posicionarse() : void
+  # atacar() : int
+  # antesDeAtacar() : boolean
+}
+
+Personaje <|-- Guerrero
+Personaje <|-- Mago
+
+note right of Personaje
+  <b>Método plantilla (final):</b>
+  pelear(vidaEnemigo) {
+    prepararEquipamiento();
+    prepararApoyo();
+    posicionarse();
+    if (antesDeAtacar())   // hook
+      vidaEnemigo -= atacar();
+    evaluarResultado();    // paso común
+  }
+end note
+
+note bottom of Guerrero
+  arma / armadura /
+  acercarse / ataque físico
+end note
+
+note bottom of Mago
+  hechizo / bastón / concentrar
+  energía / ataque mágico.
+  Redefine el hook: no ataca
+  si no le alcanza el maná.
+end note
+@enduml
